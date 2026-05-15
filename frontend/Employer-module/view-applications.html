@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>View Applications - Village Workforce Connect</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #2e7d32;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: white;
+            color: #2e7d32;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #f0f0f0;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Application Card */
+        .application-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .application-card h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+
+        .application-card p {
+            margin: 8px 0;
+            color: #555;
+        }
+
+        /* Worker List */
+        .worker-list {
+            margin-top: 20px;
+        }
+
+        .worker-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .worker-card h4 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .selected {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .rejected {
+            background: #fdecea;
+            color: #c62828;
+        }
+
+        .action-buttons {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+        }
+
+        .select-btn {
+            background: #2e7d32;
+        }
+
+        .reject-btn {
+            background: #d32f2f;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+
+        .no-data {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 16px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            color: #666;
+        }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            padding: 20px;
+            background: #2e7d32;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">🌾 Village Workforce Connect</div>
+
+        <div class="nav-buttons">
+            <button class="btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </button>
+
+            <button class="btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="header">
+        <h1>View Applications</h1>
+        <p>Review workers who applied for your posted jobs.</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div id="applicationsContainer"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Village Workforce Connect. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Sample application data (replace with backend API later)
+        const applications = [
+            {
+                jobTitle: "Farm Laborer",
+                village: "Kolar",
+                workers: [
+                    {
+                        name: "Ravi Kumar",
+                        phone: "9876543210",
+                        village: "Mulbagal",
+                        skills: "Harvesting, Irrigation",
+                        experience: "3 Years",
+                        status: "Pending"
+                    },
+                    {
+                        name: "Manjunath",
+                        phone: "9123456780",
+                        village: "Bangarpet",
+                        skills: "Crop Maintenance",
+                        experience: "2 Years",
+                        status: "Selected"
+                    }
+                ]
+            },
+            {
+                jobTitle: "Construction Helper",
+                village: "Malur",
+                workers: [
+                    {
+                        name: "Suresh",
+                        phone: "9988776655",
+                        village: "Hoskote",
+                        skills: "Masonry, Material Handling",
+                        experience: "4 Years",
+                        status: "Pending"
+                    }
+                ]
+            }
+        ];
+
+        const container = document.getElementById("applicationsContainer");
+
+        function renderApplications() {
+            container.innerHTML = "";
+
+            if (applications.length === 0) {
+                container.innerHTML = `
+                    <div class="no-data">
+                        <h2>No Applications Yet</h2>
+                        <p>Workers who apply to your jobs will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            applications.forEach((job, jobIndex) => {
+                const jobCard = document.createElement("div");
+                jobCard.className = "application-card";
+
+                let workersHtml = "";
+
+                job.workers.forEach((worker, workerIndex) => {
+                    const statusClass =
+                        worker.status.toLowerCase() === "selected"
+                            ? "selected"
+                            : worker.status.toLowerCase() === "rejected"
+                                ? "rejected"
+                                : "pending";
+
+                    workersHtml += `
+                        <div class="worker-card">
+                            <h4>${worker.name}</h4>
+                            <p><strong>Phone:</strong> ${worker.phone}</p>
+                            <p><strong>Village:</strong> ${worker.village}</p>
+                            <p><strong>Skills:</strong> ${worker.skills}</p>
+                            <p><strong>Experience:</strong> ${worker.experience}</p>
+
+                            <span class="status ${statusClass}">
+                                ${worker.status}
+                            </span>
+
+                            <div class="action-buttons">
+                                <button
+                                    class="action-btn select-btn"
+                                    onclick="updateStatus(${jobIndex}, ${workerIndex}, 'Selected')">
+                                    Select
+                                </button>
+
+                                <button
+                                    class="action-btn reject-btn"
+                                    onclick="updateStatus(${jobIndex}, ${workerIndex}, 'Rejected')">
+                                    Reject
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                jobCard.innerHTML = `
+                    <h3>${job.jobTitle}</h3>
+                    <p><strong>Location:</strong> ${job.village}</p>
+                    <div class="worker-list">
+                        ${workersHtml}
+                    </div>
+                `;
+
+                container.appendChild(jobCard);
+            });
+        }
+
+        function updateStatus(jobIndex, workerIndex, newStatus) {
+            applications[jobIndex].workers[workerIndex].status = newStatus;
+            renderApplications();
+            alert(`Worker marked as ${newStatus}.`);
+        }
+
+        function goBack() {
+            window.location.href = "../dashboard.html";
+        }
+
+        function logout() {
+            localStorage.removeItem("loggedInUser");
+            window.location.href = "../index.html";
+        }
+
+        // Initial render
+        renderApplications();
+    </script>
+
+</body>
+
+</html>

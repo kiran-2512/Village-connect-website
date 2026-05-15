@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mark Jobs as Completed - Village Workforce Connect</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #2e7d32;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: white;
+            color: #2e7d32;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #f0f0f0;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Job Card */
+        .job-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .job-card h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .job-card p {
+            margin: 6px 0;
+            color: #555;
+        }
+
+        /* Complete Button */
+        .complete-btn {
+            margin-top: 15px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .complete-btn:hover {
+            background: #256428;
+        }
+
+        .complete-btn:disabled {
+            background: #9e9e9e;
+            cursor: not-allowed;
+        }
+
+        /* Status Badge */
+        .status {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .completed {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .in-progress {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .no-data {
+            background: white;
+            padding: 40px;
+            text-align: center;
+            border-radius: 16px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            color: #666;
+        }
+
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            padding: 20px;
+            background: #2e7d32;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">🌾 Village Workforce Connect</div>
+
+        <div class="nav-buttons">
+            <button class="btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Dashboard
+            </button>
+
+            <button class="btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="header">
+        <h1>Mark Jobs as Completed</h1>
+        <p>Close finished jobs and update their final status.</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div id="jobsContainer"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Village Workforce Connect. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Sample job data
+        const jobs = [
+            {
+                title: "Farm Laborer",
+                village: "Kolar",
+                assignedWorkers: 2,
+                totalPayment: 12000,
+                status: "In Progress"
+            },
+            {
+                title: "Construction Helper",
+                village: "Malur",
+                assignedWorkers: 1,
+                totalPayment: 8000,
+                status: "Completed"
+            },
+            {
+                title: "Electrician Assistant",
+                village: "Hoskote",
+                assignedWorkers: 1,
+                totalPayment: 7000,
+                status: "In Progress"
+            }
+        ];
+
+        const jobsContainer = document.getElementById("jobsContainer");
+
+        function renderJobs() {
+            jobsContainer.innerHTML = "";
+
+            if (jobs.length === 0) {
+                jobsContainer.innerHTML = `
+                    <div class="no-data">
+                        <h2>No Jobs Found</h2>
+                        <p>Your posted jobs will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            jobs.forEach((job, index) => {
+                const isCompleted = job.status === "Completed";
+
+                const statusClass = isCompleted
+                    ? "completed"
+                    : "in-progress";
+
+                const card = document.createElement("div");
+                card.className = "job-card";
+
+                card.innerHTML = `
+                    <h3>${job.title}</h3>
+                    <p><strong>Village:</strong> ${job.village}</p>
+                    <p><strong>Assigned Workers:</strong> ${job.assignedWorkers}</p>
+                    <p><strong>Total Payment:</strong> ₹${job.totalPayment}</p>
+
+                    <span class="status ${statusClass}">
+                        ${job.status}
+                    </span>
+
+                    <br>
+
+                    <button
+                        class="complete-btn"
+                        onclick="markCompleted(${index})"
+                        ${isCompleted ? "disabled" : ""}
+                    >
+                        ${isCompleted
+                        ? "Already Completed"
+                        : "Mark as Completed"
+                    }
+                    </button>
+                `;
+
+                jobsContainer.appendChild(card);
+            });
+        }
+
+        function markCompleted(index) {
+            const confirmComplete = confirm(
+                "Are you sure you want to mark this job as completed?"
+            );
+
+            if (!confirmComplete) {
+                return;
+            }
+
+            jobs[index].status = "Completed";
+
+            renderJobs();
+
+            alert("Job marked as completed successfully.");
+        }
+
+        function goBack() {
+            window.location.href = "../dashboard.html";
+        }
+
+        function logout() {
+            localStorage.removeItem("loggedInUser");
+            window.location.href = "../index.html";
+        }
+
+        // Initial render
+        renderJobs();
+    </script>
+
+</body>
+
+</html>
